@@ -1,0 +1,37 @@
+{
+  "name": "loopy-frontend",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview"
+  },
+  "dependencies": {
+    "@pinia/nuxt": "^0.5.4",
+    "nuxt": "3.10.3",
+    "pinia": "^2.1.7",
+    "socket.io-client": "^4.7.4",
+    "sweetalert2": "^11.10.0",
+    "vue": "^3.4.0",
+    "vue-router": "^4.2.0",
+    "@nuxtjs/i18n": "8.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.2.3",
+    "autoprefixer": "^10.4.17",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^3.4.1"
+  },
+  "overrides": {
+    "unhead": "1.8.10",
+    "@unhead/vue": "1.8.10",
+    "@unhead/dom": "1.8.10",
+    "@unhead/ssr": "1.8.10",
+    "@unhead/schema": "1.8.10",
+    "@unhead/shared": "1.8.10"
+  }
+}

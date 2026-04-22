@@ -1,0 +1,13 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+| Rutes agrupades per domini: auth, user, admin
+|
+*/
+
+require __DIR__ . '/api/auth.php';
+require __DIR__ . '/api/user.php';
+require __DIR__ . '/api/admin.php';
