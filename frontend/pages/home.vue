@@ -1,0 +1,978 @@
+<template>
+  <div class="home-page-root relative w-full min-h-screen pb-24 lg:pb-12 overflow-y-auto">
+    <!-- El header ja el proporciona el layout default.vue -->
+
+    <!-- Contenedor Principal Bento -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 grid grid-cols-12 gap-3 lg:gap-6 lg:items-start lg:content-start pb-16 lg:pb-20">
+
+      <!-- CENTRE: sense sticky → el monstre creua el scroll amb el fons natural (no queda pinat sol) -->
+      <div class="col-span-12 lg:col-span-6 order-3 lg:order-2 lg:row-span-1 h-fit max-h-none space-y-4 lg:space-y-6 lg:self-start lg:z-[5]">
+        <!-- Mobile: monstre sobre el fons global (imatge dalt + verd #7EB356 sota) -->
+        <div class="lg:hidden relative w-full flex justify-center px-2 pt-0 pb-1 overflow-visible">
+          <img
+            v-if="imatgeMascota"
+            :src="imatgeMascota"
+            alt="El teu monstre"
+            class="w-[93vw] max-w-[408px] h-auto max-h-[21rem] sm:max-h-[24rem] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.35)] select-none -translate-y-3 sm:-translate-y-4"
+            decoding="async"
+            draggable="false"
+          />
+        </div>
+
+        <!-- Desktop: sense imatge d'escenari; monstre sobre el mateix bloc (el fons de l'app es veu lateralment si cal) -->
+        <div class="hidden lg:flex bento-card rounded-3xl p-8 flex-col items-center relative w-full min-h-0 bg-white/95 backdrop-blur-md shadow-2xl border border-white/50 shrink-0">
+          <div class="flex shrink-0 items-center justify-between w-full mb-6 relative z-10">
+            <div>
+              <h2 class="text-2xl font-black text-gray-800 tracking-tight">
+                {{ $t('home.monster_title') }}
+              </h2>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider">{{ $t('home.level') }} {{ nivell }}</span>
+              </div>
+            </div>
+            <UserHomeHomeStreakSection :ratxa="ratxa" :ratxa-maxima="ratxaMaxima" :xp-total="xpTotal" :monedes="monedes" />
+          </div>
+
+          <div class="w-full flex flex-col items-center justify-start relative pt-2 shrink-0">
+            <div class="flex justify-center w-full px-2 pb-2 -mt-1">
+              <img
+                v-if="imatgeMascota"
+                :src="imatgeMascota"
+                alt="El teu monstre"
+                class="h-[min(32rem,78vh)] w-[min(32rem,94vw)] max-h-[min(32rem,78vh)] max-w-[min(32rem,94vw)] object-contain object-bottom drop-shadow-[0_20px_20px_rgba(0,0,0,0.28)] -translate-y-3 lg:-translate-y-5"
+                decoding="async"
+                draggable="false"
+              />
+            </div>
+          </div>
+
+          <p class="text-center text-gray-500 font-medium text-sm mt-6 max-w-sm shrink-0">
+            {{ $t('home.monster_subtitle') }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Separador mobile entre missions i monstre -->
+      <div class="col-span-12 order-2 lg:hidden flex items-center gap-3 px-2 -mt-1">
+        <div class="flex-1 h-px bg-white/40"></div>
+        <span class="text-xs text-white/70 font-semibold whitespace-nowrap">{{ $t('home.monster_title') }}</span>
+        <div class="flex-1 h-px bg-white/40"></div>
+      </div>
+
+      <!-- COSTAT ESQUERRE -->
+      <div class="col-span-12 lg:col-span-3 order-1 lg:order-1 lg:self-start space-y-2 lg:space-y-6 pt-1 lg:pt-0">
+        <div class="grid grid-cols-2 gap-1.5 items-stretch w-full lg:block lg:space-y-6">
+          <div class="bento-card rounded-xl lg:rounded-3xl p-0 lg:p-6 lg:bg-white/95 lg:backdrop-blur-md lg:shadow-xl lg:border lg:border-white/50 min-w-0 w-full h-full lg:h-auto self-stretch overflow-hidden lg:overflow-visible">
+            <UserHomeHomeMissionCard
+              :missio-diaria="missioDiaria"
+              :missio-completada="missioCompletada"
+              :missio-progres="missioProgres"
+              :missio-objectiu="missioObjectiu"
+            />
+            <!-- Perfil: solo visible en desktop -->
+            <div class="hidden lg:block">
+              <div class="h-px bg-gray-100 my-4"></div>
+              <UserHomeHomeProfileCard
+                :user="user"
+                :nivell="nivell"
+                :xp-actual-nivel="xpActualNivel"
+                :xp-objetivo-nivel="xpObjetivoNivel"
+                :percentatge-nivell="percentatgeNivell"
+              />
+            </div>
+          </div>
+          <!-- Ruleta al home (mobil); ja no al menú hamburguesa -->
+          <div class="min-w-0 h-full lg:hidden flex">
+            <UserHomeHomeRouletteSection
+              compact
+              :classe-icona-ruleta="classeIconaRuleta"
+              @obrir-modal-ruleta="obrirModalRuleta"
+            />
+          </div>
+        </div>
+        <div class="hidden lg:block">
+          <UserHomeHomeLogrosCard :ultims-logros="ultimsLogros" @obrir-modal-logros="obrirModalLogros" />
+        </div>
+        <div class="hidden lg:block">
+          <UserHomeHomeRouletteSection :classe-icona-ruleta="classeIconaRuleta" @obrir-modal-ruleta="obrirModalRuleta" />
+        </div>
+      </div>
+
+      <!-- Separador mobile entre monstre i hàbits -->
+      <div class="col-span-12 order-4 lg:hidden flex items-center gap-3 px-2">
+        <div class="flex-1 h-px bg-white/40"></div>
+        <span class="text-xs text-white/70 font-semibold whitespace-nowrap">{{ $t('home.habits_title') || 'Els teus hàbits' }}</span>
+        <div class="flex-1 h-px bg-white/40"></div>
+      </div>
+
+      <!-- COSTAT DRET: només aquesta columna allarga la pàgina cap avall -->
+      <div class="col-span-12 lg:col-span-3 order-5 lg:order-3 lg:self-start space-y-4 lg:space-y-6">
+        <div class="hidden lg:block">
+          <WeatherWidget
+            :dades="weatherGlobal"
+            :carregant="weatherCarregant"
+            :mode="weatherMode"
+            :ciutat="weatherCiutat"
+            @update:ciutat="weatherCiutat = $event"
+            @refresh="carregarClima"
+            @use-geo="usarGeolocal"
+            @switch-manual="passarAManual"
+          />
+        </div>
+        <UserHomeHomeHabitsSection
+          :habits="habitsDelDia"
+          :esta-carregant="estaCarregantHabits"
+          :error-missatge="errorMissatge"
+          :obtenir-progres="obtenirProgres"
+          :habit-completat-avui="habitCompletatAvui"
+          :esta-processant="comvprovarSiSestaProcessant"
+          :weather-global="weatherGlobal"
+          @netejar-error="errorMissatge = ''"
+          @obrir-modal-habit="obrirModalHabit"
+          @obrir-detalls-habit="obrirModalDetallsHabit"
+        />
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <HabitProgressModal
+      :is-open="esObertModalHabit"
+      :habit="habitSeleccionat"
+      :progress="progresModal"
+      :objectiu="objectiuModal"
+      :unitat="unitatModal"
+      @close="tancarModalHabit"
+      @increment="incrementarHabit"
+      @decrement="decrementarHabit"
+      @confirm="confirmarHabit"
+      @invalid-complete="mostrarAvisIncomplet"
+    />
+    <HabitDetailsModal
+      :is-open="esObertModalDetalls"
+      :habit="habitDetallsSeleccionat"
+      :weather-context="weatherContextDetalls"
+      @close="tancarModalDetallsHabit"
+    />
+
+    <StreakBrokenModal
+      :is-open="esObertModalRatxa"
+      :ratxa-anterior="ratxaAnteriorModal"
+      @close="tancarModalRatxa"
+    />
+
+    <LogrosModal
+      :is-open="esObertModalLogros"
+      :logros="logroStore.logros"
+      @close="tancarModalLogros"
+    />
+
+    <RouletteModal
+      :is-open="esObertModalRuleta"
+      :can-spin="canSpinRoulette"
+      @close="tancarModalRuleta"
+      @spin="enviarSpinRuleta"
+    />
+  </div>
+</template>
+
+<script>
+import { useGameStore } from "~/stores/gameStore.js";
+import { useHabitStore } from "~/stores/useHabitStore.js";
+import { useLogroStore } from "~/stores/useLogroStore.js";
+import { useAuthStore } from "~/stores/useAuthStore.js";
+
+import HabitProgressModal from "~/components/home/HabitProgressModal.vue";
+import StreakBrokenModal from "~/components/home/StreakBrokenModal.vue";
+import LogrosModal from "~/components/home/LogrosModal.vue";
+import RouletteModal from "~/components/home/RouletteModal.vue";
+import HabitDetailsModal from "~/components/user/home/HabitDetailsModal.vue";
+import UserHomeHomeMissionCard from "~/components/user/home/HomeMissionCard.vue";
+import UserHomeHomeProfileCard from "~/components/user/home/HomeProfileCard.vue";
+import UserHomeHomeLogrosCard from "~/components/user/home/HomeLogrosCard.vue";
+import UserHomeHomeRouletteSection from "~/components/user/home/HomeRouletteSection.vue";
+import UserHomeHomeStreakSection from "~/components/user/home/HomeStreakSection.vue";
+import UserHomeHomeHabitsSection from "~/components/user/home/HomeHabitsSection.vue";
+import WeatherWidget from "~/components/user/home/WeatherWidget.vue";
+import { authFetch } from "~/composables/useApi.js";
+import mascotaImg from "~/assets/img/Mascota.png";
+
+export default {
+  components: {
+    HabitProgressModal,
+    HabitDetailsModal,
+    StreakBrokenModal,
+    LogrosModal,
+    RouletteModal,
+    UserHomeHomeMissionCard,
+    UserHomeHomeProfileCard,
+    UserHomeHomeLogrosCard,
+    UserHomeHomeRouletteSection,
+    UserHomeHomeStreakSection,
+    UserHomeHomeHabitsSection,
+    WeatherWidget
+  },
+  data: function () {
+    return {
+      socket: null,
+      procesantHabits: [],
+      estaCarregantHabits: false,
+      errorMissatge: "",
+      imatgeMascota: mascotaImg,
+      esObertModalLogros: false,
+      esObertModalRuleta: false,
+      esObertModalHabit: false,
+      esObertModalDetalls: false,
+      esObertModalRatxa: false,
+      ratxaAnteriorModal: 0,
+      habitSeleccionat: null,
+      habitDetallsSeleccionat: null,
+      weatherContextDetalls: null,
+      weatherGlobal: null,
+      weatherCiutat: "",
+      weatherMode: "requesting",
+      weatherLat: null,
+      weatherLon: null,
+      weatherCarregant: false,
+      ruletaProcessant: false,
+    };
+  },
+  computed: {
+    user: function () { return useAuthStore().user; },
+    gameStore: function () { return useGameStore(); },
+    habitStore: function () { return useHabitStore(); },
+    ratxa: function () { return this.gameStore.ratxa; },
+    ratxaMaxima: function () { return this.gameStore.ratxaMaxima; },
+    xpTotal: function () { return this.gameStore.xpTotal; },
+    nivell: function () { return this.gameStore.nivell || 1; },
+    xpActualNivel: function () { return this.gameStore.xpActualNivel || 0; },
+    xpObjetivoNivel: function () { return this.gameStore.xpObjetivoNivel || 1000; },
+    percentatgeNivell: function () {
+      var percent = (this.xpActualNivel / this.xpObjetivoNivel) * 100;
+      return Math.round(Math.min(100, Math.max(0, percent)));
+    },
+    habits: function () { return this.habitStore.habits || []; },
+    habitsDelDia: function () {
+      var llista = this.habits || [];
+      var completats = [];
+      var pendents = [];
+      for (var i = 0; i < llista.length; i++) {
+        if (this.habitCompletatAvui(llista[i].id)) completats.push(llista[i]);
+        else pendents.push(llista[i]);
+      }
+      return pendents.concat(completats);
+    },
+    logroStore: function () { return useLogroStore(); },
+    ultimsLogros: function () { return this.logroStore.logros.slice(-3); },
+    missioDiaria: function () { return this.gameStore.missioDiaria; },
+    missioCompletada: function () { return this.gameStore.missioCompletada; },
+    missioProgres: function () { return this.gameStore.missioProgres; },
+    missioObjectiu: function () { return this.gameStore.missioObjectiu; },
+    monedes: function () { return this.gameStore.monedes; },
+    canSpinRoulette: function () { return this.gameStore.canSpinRoulette; },
+    classeIconaRuleta: function () { return this.canSpinRoulette ? "hover:scale-105" : "grayscale opacity-50"; },
+    progresModal: function () { return this.habitSeleccionat ? this.obtenirProgres(this.habitSeleccionat.id) : 0; },
+    objectiuModal: function () { return this.habitSeleccionat ? this.habitSeleccionat.objectiuVegades || 1 : 1; },
+    unitatModal: function () { return this.habitSeleccionat ? this.habitSeleccionat.unitat || "vegades" : "vegades" }
+  },
+  mounted: function () {
+    var self = this;
+    var authStore = useAuthStore();
+    authStore.loadFromStorage();
+    self.gameStore.sincronitzarUsuariId();
+    self.estaCarregantHabits = true;
+    self.gameStore.carregarDadesHome()
+      .then(function (dades) { if (dades && dades.logros) self.logroStore.setLogros(dades.logros); })
+      .finally(function () { self.estaCarregantHabits = false; });
+    self.inicialitzarSocket();
+
+    self.inicialitzarClima();
+
+    self._onLoopyWeatherCity = function () {
+      var c = (localStorage.getItem("loopy_weather_city") || "").trim();
+      if (c) {
+        self.weatherCiutat = c;
+      }
+      self.weatherMode = "manual";
+      self.weatherLat = null;
+      self.weatherLon = null;
+      self.carregarClima();
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("loopy-weather-city-changed", self._onLoopyWeatherCity);
+    }
+  },
+  beforeUnmount: function () {
+    if (typeof window !== "undefined" && this._onLoopyWeatherCity) {
+      window.removeEventListener("loopy-weather-city-changed", this._onLoopyWeatherCity);
+    }
+  },
+  watch: {
+    weatherCiutat: function (nova) {
+      if (typeof window !== "undefined" && nova && nova.trim() !== "") {
+        localStorage.setItem("loopy_weather_city", nova.trim());
+      }
+    }
+  },
+  methods: {
+    /**
+     * Punt d'entrada al carregar la pàgina.
+     * Si el navegador té el permís concedit, getCurrentPosition torna ràpid
+     * sense cap popup. Sempre s'intenta primer; el mode guardat és el fallback.
+     */
+    inicialitzarClima: function () {
+      var self = this;
+      if (typeof window === "undefined") {
+        return;
+      }
+
+      var modeSat = localStorage.getItem("loopy_weather_mode");
+
+      if (modeSat === "denied") {
+        localStorage.removeItem("loopy_weather_mode");
+        modeSat = null;
+      }
+
+      if (modeSat === "manual") {
+        var ciutatDesada = localStorage.getItem("loopy_weather_city") || "";
+        self.weatherCiutat = ciutatDesada.trim() || "Barcelona";
+        self.weatherMode = "manual";
+        self.carregarClima();
+        return;
+      }
+
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        var ciutatFallback = localStorage.getItem("loopy_weather_city") || "Barcelona";
+        self.weatherCiutat = ciutatFallback.trim();
+        self.weatherMode = "manual";
+        self.carregarClima();
+        return;
+      }
+
+      self.weatherMode = "requesting";
+
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          self.weatherLat = pos.coords.latitude;
+          self.weatherLon = pos.coords.longitude;
+          self.weatherMode = "geo";
+          localStorage.setItem("loopy_weather_mode", "geo");
+          self.carregarClima();
+        },
+        function () {
+          self.weatherMode = "denied";
+          var ciutatDesadaDenied = localStorage.getItem("loopy_weather_city") || "";
+          self.weatherCiutat = ciutatDesadaDenied.trim() || "Barcelona";
+          self.carregarClima();
+        },
+        { timeout: 8000, maximumAge: 300000 }
+      );
+    },
+
+    /**
+     * Intenta obtenir la geolocalització del navegador (cridat manualment).
+     */
+    intentarGeolocal: function () {
+      var self = this;
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        self.weatherMode = "manual";
+        localStorage.setItem("loopy_weather_mode", "manual");
+        return;
+      }
+      self.weatherMode = "requesting";
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          self.weatherLat = pos.coords.latitude;
+          self.weatherLon = pos.coords.longitude;
+          self.weatherMode = "geo";
+          localStorage.setItem("loopy_weather_mode", "geo");
+          self.carregarClima();
+        },
+        function () {
+          self.weatherMode = "denied";
+          localStorage.setItem("loopy_weather_mode", "denied");
+          var ciutatDesada = localStorage.getItem("loopy_weather_city") || "";
+          self.weatherCiutat = ciutatDesada.trim() || "Barcelona";
+          self.carregarClima();
+        },
+        { timeout: 8000, maximumAge: 60000 }
+      );
+    },
+
+    /**
+     * Crida quan l'usuari vol tornar a usar geolocalització.
+     */
+    usarGeolocal: function () {
+      this.weatherGlobal = null;
+      this.intentarGeolocal();
+    },
+
+    /**
+     * Crida quan l'usuari vol passar al mode manual.
+     */
+    passarAManual: function () {
+      this.weatherMode = "manual";
+      this.weatherLat = null;
+      this.weatherLon = null;
+      localStorage.setItem("loopy_weather_mode", "manual");
+    },
+
+    /**
+     * Carrega el clima. Usa lat/lon si mode=geo, sinó usa la ciutat.
+     */
+    carregarClima: async function () {
+      var self = this;
+      self.weatherCarregant = true;
+      try {
+        var url = "/api/external/weather?";
+        if (self.weatherMode === "geo" && self.weatherLat !== null && self.weatherLon !== null) {
+          url += "lat=" + encodeURIComponent(self.weatherLat) + "&lon=" + encodeURIComponent(self.weatherLon);
+        } else {
+          var ciutat = (self.weatherCiutat || "Barcelona").trim();
+          url += "city=" + encodeURIComponent(ciutat);
+        }
+        var resposta = await authFetch(url, {});
+        var dades = await resposta.json();
+        if (resposta.ok && dades && typeof dades === "object") {
+          self.weatherGlobal = dades;
+          if (dades.ok === true && dades.city && self.weatherMode !== "geo") {
+            self.weatherCiutat = dades.city;
+          }
+        } else {
+          self.weatherGlobal = { ok: false };
+        }
+      } catch (e) {
+        self.weatherGlobal = null;
+      } finally {
+        self.weatherCarregant = false;
+      }
+    },
+    logout: async function() {
+      await useAuthStore().logout();
+      navigateTo("/auth/login");
+    },
+    obtenirProgres: function (habitId) {
+      var mapa = this.gameStore.habitProgress || {};
+      return (mapa[habitId] && mapa[habitId].progress) || 0;
+    },
+    habitCompletatAvui: function (habitId) {
+      var mapa = this.gameStore.habitProgress || {};
+      return !!(mapa[habitId] && mapa[habitId].completed_today);
+    },
+
+    /**
+     * Obre el modal de progrés per a un hàbit.
+     */
+    obrirModalHabit: function (habit) {
+      this.habitSeleccionat = habit;
+      this.esObertModalHabit = true;
+    },
+
+    /**
+     * Obre modal de detalls d'un hàbit.
+     */
+    obrirModalDetallsHabit: function (habit) {
+      this.habitDetallsSeleccionat = habit;
+      this.esObertModalDetalls = true;
+      this.weatherContextDetalls = this.weatherGlobal || null;
+    },
+
+    /**
+     * Tanca el modal de progrés.
+     */
+    tancarModalHabit: function () {
+      this.esObertModalHabit = false;
+      this.habitSeleccionat = null;
+    },
+
+    /**
+     * Tanca el modal de detalls de l'hàbit.
+     */
+    tancarModalDetallsHabit: function () {
+      this.esObertModalDetalls = false;
+      this.habitDetallsSeleccionat = null;
+      this.weatherContextDetalls = null;
+    },
+
+    /**
+     * Tanca el modal de ratxa trencada.
+     */
+    tancarModalRatxa: function () {
+      this.esObertModalRatxa = false;
+      this.ratxaAnteriorModal = 0;
+    },
+
+    /**
+     * Actualitza el progrés local al store (per feedback immediat a la UI).
+     */
+    actualitzarProgresLocal: function (habitId, progress, completedToday) {
+      if (!habitId) return;
+      var mapa = this.gameStore.habitProgress || {};
+      mapa[habitId] = { progress: progress, completed_today: !!completedToday };
+      this.gameStore.habitProgress = Object.assign({}, mapa);
+    },
+
+    /**
+     * Incrementa el progrés de l'hàbit seleccionat. Actualització optimista + enviar al backend.
+     */
+    incrementarHabit: function () {
+      if (!this.habitSeleccionat) return;
+      var id = this.habitSeleccionat.id;
+      var current = this.obtenirProgres(id);
+      var max = this.habitSeleccionat.objectiuVegades || 1;
+      if (current >= max) return;
+      this.actualitzarProgresLocal(id, current + 1, false);
+      if (this.socket && this.socket.connected) {
+        this.gameStore.enviarProgresHabit(id, 1, this.socket);
+      }
+    },
+
+    /**
+     * Decrementa el progrés de l'hàbit seleccionat.
+     * Si restar faria que l'hàbit deixi d'estar completat, mostra avís amb SweetAlert.
+     */
+    decrementarHabit: function () {
+      if (!this.habitSeleccionat) return;
+      var id = this.habitSeleccionat.id;
+      var progressActual = this.progresModal;
+      var objectiu = this.objectiuModal;
+      var completatAvui = this.habitCompletatAvui(id);
+      if (completatAvui && (progressActual - 1) < objectiu) {
+        this.mostrarAlertaRestarHabitCompletat(function () {
+          this.actualitzarProgresLocal(id, progressActual - 1, false);
+          if (this.socket && this.socket.connected) {
+            this.gameStore.enviarProgresHabit(id, -1, this.socket);
+          }
+        }.bind(this));
+        return;
+      }
+      if (progressActual <= 0) return;
+      this.actualitzarProgresLocal(id, progressActual - 1, false);
+      if (this.socket && this.socket.connected) {
+        this.gameStore.enviarProgresHabit(id, -1, this.socket);
+      }
+    },
+
+    /**
+     * Comprova si un hàbit s'està processant actualment.
+     */
+    comvprovarSiSestaProcessant: function (idHabit) {
+      return this.procesantHabits.indexOf(idHabit) >= 0;
+    },
+
+    /**
+     * Confirma la finalització de l'hàbit seleccionat.
+     * Usa socket si està connectat; sinó, fallback via API.
+     */
+    confirmarHabit: async function () {
+      var self = this;
+      if (!this.habitSeleccionat) return;
+      var habitId = this.habitSeleccionat.id;
+      var objectiu = this.objectiuModal || 1;
+      var usedApi = !this.socket || !this.socket.connected;
+      self.procesantHabits.push(habitId);
+      self.errorMissatge = "";
+      var success = false;
+      try {
+        var resultat = self.gameStore.completarHabit(habitId, self.socket);
+        self.tancarModalHabit();
+        if (resultat && typeof resultat.then === "function") {
+          success = await resultat;
+          if (success && usedApi) {
+            self.actualitzarProgresLocal(habitId, objectiu, true);
+            self.mostrarAlertaHabitCompletat();
+          }
+          if (usedApi) {
+            self.gameStore.obtenirProgresHabits().then(function (mapa) {
+              if (mapa) self.gameStore.habitProgress = mapa;
+            }).catch(function () {});
+          }
+        } else if (resultat === true) {
+          success = true;
+        }
+      } catch (err) {
+        console.error("Error completant hàbit:", err);
+        self.errorMissatge = "Error inesperat en completar l'hàbit.";
+      } finally {
+        self.procesantHabits = self.procesantHabits.filter(function (id) { return id !== habitId; });
+      }
+      setTimeout(function () {
+        self.gameStore.obtenirEstatJoc();
+      }, 1200);
+    },
+
+    /**
+     * Mostra avís quan l'hàbit no està completat.
+     */
+    mostrarAvisIncomplet: function () {
+      this.mostrarAvis("Has de completar l'objectiu abans de finalitzar l'hàbit.");
+    },
+
+    /**
+     * Mostra alert genèrica.
+     */
+    mostrarAvis: function (text) {
+      this.$swal.fire({
+        icon: 'info',
+        title: 'Atenció',
+        text: text
+      });
+    },
+    /**
+     * Inicialitza la conexió de sockets.
+     */
+    inicialitzarSocket: function () {
+      var self = this;
+      self.socket = useNuxtApp().$socket;
+      if (!self.socket) return;
+      self.socket.on("habit_action_confirmed", function (payload) {
+        if (!payload || payload.success !== true) {
+          if (payload && payload.message) {
+            self.mostrarAvis(payload.message);
+          }
+          return;
+        }
+        if (payload.xp_update && typeof payload.xp_update === "object") {
+          self.gameStore.actualitzarDesDeXpUpdate(payload.xp_update);
+        }
+        if (payload.action === "PROGRESS" && payload.progress !== undefined) {
+          var habitId = payload.habit && payload.habit.id ? payload.habit.id : payload.habit_id;
+          self.actualitzarProgresLocal(habitId, payload.progress, payload.completed_today);
+        }
+        if (payload.action === "COMPLETE") {
+          if (payload.habit && payload.habit.id) {
+            self.actualitzarProgresLocal(payload.habit.id, self.obtenirProgres(payload.habit.id), true);
+          }
+          if (payload.xp_update && typeof payload.xp_update === "object") {
+            self.gameStore.actualitzarDesDeXpUpdate(payload.xp_update);
+          }
+          self.mostrarAlertaHabitCompletat();
+          var missionData = payload.mission_completed;
+          if (missionData && (missionData.success === true || missionData.success === "true")) {
+            self.gameStore.missioCompletada = true;
+            if (missionData.missio_objectiu !== undefined) {
+              self.gameStore.missioProgres = missionData.missio_objectiu;
+              self.gameStore.missioObjectiu = missionData.missio_objectiu;
+            }
+            if (missionData.xp_update && typeof missionData.xp_update === "object") {
+              self.gameStore.actualitzarDesDeXpUpdate(missionData.xp_update);
+            }
+            self.mostrarAlertaMissioCompletada();
+          }
+          // No cridar obtenirEstatJoc aquí: el payload del socket (xp_update) és la font de veritat.
+          // Una petició API posterior podria sobreescriure la ratxa correcta amb dades antigues.
+        }
+      });
+
+      self.socket.on("streak_broken", function (payload) {
+        var anterior = payload && payload.ratxa_anterior ? payload.ratxa_anterior : 0;
+        self.ratxaAnteriorModal = anterior;
+        self.esObertModalRatxa = true;
+        self.gameStore.obtenirEstatJoc();
+      });
+
+      self.socket.on("level_up", function (data) {
+        self.mostrarAlertaLevelUp(data);
+      });
+
+      self.socket.on("roulette_result", function (data) {
+        self.gestionarResultatRuleta(data);
+      });
+
+      self.gameStore.registrarListenerMissionCompletada(self.socket, function () {
+      });
+
+      self.socket.on("disconnect", function () {
+      });
+    },
+
+    /**
+     * Obre el modal de la ruleta (si està disponible).
+     */
+    obrirModalRuleta: function () {
+      if (!this.canSpinRoulette) {
+        return;
+      }
+      this.esObertModalRuleta = true;
+    },
+
+    /**
+     * Tanca el modal de la ruleta.
+     */
+    tancarModalRuleta: function () {
+      this.esObertModalRuleta = false;
+      this.aturarSpinRuleta();
+      this.ruletaProcessant = false;
+    },
+
+    /**
+     * Calcula l'angle de cada segment.
+     */
+    obtenirAngleRuleta: function () {
+      return 360 / this.ruletaPremis.length;
+    },
+
+    /**
+     * Genera el gradient de la ruleta.
+     */
+    obtenirGradientRuleta: function () {
+      var parts = [];
+      var angle = this.obtenirAngleRuleta();
+      var i;
+      for (i = 0; i < this.ruletaPremis.length; i++) {
+        var start = angle * i;
+        var end = angle * (i + 1);
+        var color = this.ruletaColors[i % this.ruletaColors.length];
+        parts.push(color + " " + start + "deg " + end + "deg");
+      }
+      return "conic-gradient(" + parts.join(", ") + ")";
+    },
+
+    /**
+     * Estil per a les etiquetes de la ruleta.
+     */
+    estilEtiquetaRuleta: function (index) {
+      var angle = this.obtenirAngleRuleta();
+      var rot = angle * index + angle / 2;
+      return {
+        transform: "rotate(" + rot + "deg) translateY(-120px) rotate(" + (-rot) + "deg)"
+      };
+    },
+
+    /**
+     * Envia la tirada de ruleta via socket.
+     */
+    tirarRuleta: function () {
+      if (!this.canSpinRoulette || this.ruletaProcessant) {
+        return;
+      }
+      if (!this.socket) {
+        return;
+      }
+      this.ruletaProcessant = true;
+      this.ruletaPremiSeleccionat = this.seleccionarPremiRuleta();
+      this.iniciarSpinRuleta();
+      this.enviarResultatRuleta();
+      this.aterrarRuleta();
+    },
+
+    /**
+     * Selecciona un premi aleatori de la ruleta.
+     */
+    seleccionarPremiRuleta: function () {
+      if (!this.ruletaPremis || this.ruletaPremis.length === 0) {
+        return null;
+      }
+      var index = Math.floor(Math.random() * this.ruletaPremis.length);
+      return this.ruletaPremis[index];
+    },
+
+    /**
+     * Envia el premi seleccionat al backend via socket.
+     */
+    enviarResultatRuleta: function () {
+      if (!this.socket) {
+        return;
+      }
+      if (!this.ruletaPremiSeleccionat) {
+        return;
+      }
+      this.socket.emit("roulette_spin", {
+        prize: this.ruletaPremiSeleccionat
+      });
+    },
+
+    /**
+     * Atura el gir continu i fa aterrar la ruleta al premi.
+     */
+    aterrarRuleta: function () {
+      var self = this;
+      if (!self.ruletaPremiSeleccionat) {
+        return;
+      }
+      setTimeout(function () {
+        self.aturarSpinRuleta();
+        var angle = self.obtenirAngleRuleta();
+        var index = 0;
+        var i;
+        for (i = 0; i < self.ruletaPremis.length; i++) {
+          if (self.ruletaPremis[i].key === self.ruletaPremiSeleccionat.key) {
+            index = i;
+            break;
+          }
+        }
+        var targetAngle = index * angle + angle / 2;
+        var rotacioActual = self.ruletaRotacio % 360;
+        if (rotacioActual < 0) {
+          rotacioActual = rotacioActual + 360;
+        }
+        var delta = (360 - targetAngle - rotacioActual) % 360;
+        if (delta < 0) {
+          delta = delta + 360;
+        }
+        var rotacioFinal = rotacioActual + 360 * 5 + delta;
+        self.ruletaRotacio = rotacioFinal;
+
+        setTimeout(function () {
+          var label;
+          if (self.ruletaPremiSeleccionat && self.ruletaPremiSeleccionat.label) {
+            label = self.ruletaPremiSeleccionat.label;
+          } else {
+            label = "...";
+          }
+          self.mostrarAlertaRuleta(self.$t('home.roulette_won_title'), self.$t('home.roulette_won_text', { premi: label }), "success");
+        }, self.ruletaDuracioMs);
+      }, 600);
+    },
+
+    /**
+     * Inicia un gir continu fins rebre resultat.
+     */
+    iniciarSpinRuleta: function () {
+      var self = this;
+      self.aturarSpinRuleta();
+      self.ruletaSpinActiva = true;
+      self.ruletaSpinTimer = setInterval(function () {
+        self.ruletaRotacio = (self.ruletaRotacio + self.ruletaSpinStepDeg) % 360;
+      }, self.ruletaSpinIntervalMs);
+    },
+
+    /**
+     * Atura el gir continu si està actiu.
+     */
+    aturarSpinRuleta: function () {
+      if (this.ruletaSpinTimer) {
+        clearInterval(this.ruletaSpinTimer);
+        this.ruletaSpinTimer = null;
+      }
+      this.ruletaSpinActiva = false;
+    },
+
+    /**
+     * Gestiona el resultat de la ruleta.
+     */
+    gestionarResultatRuleta: function (data) {
+      var self = this;
+      self.aturarSpinRuleta();
+      self.ruletaProcessant = false;
+      if (!data) return;
+      if (data.error) {
+        self.mostrarAlertaRuleta("Ruleta", data.error, "error");
+        return;
+      }
+      self.gameStore.canSpinRoulette = false;
+      if (data.ruleta_ultima_tirada !== undefined) {
+        self.gameStore.ruletaUltimaTirada = data.ruleta_ultima_tirada;
+      }
+      self.gameStore.obtenirEstatJoc();
+      var premiLabel = data.label || data.premi_text || data.premi_valor || "";
+      if (premiLabel) {
+        self.$swal.fire({
+          icon: "success",
+          title: self.$t("home.roulette_won_title") || "Enhorabona!",
+          text: self.$t("home.roulette_won_text", { premi: premiLabel }) || "Has rebut " + premiLabel + "!"
+        });
+      }
+    },
+
+    /**
+     * Mostra SweetAlert per la ruleta.
+     */
+    mostrarAlertaRuleta: function (titol, text, icona) {
+      this.$swal.fire({
+        title: titol,
+        text: text,
+        icon: icona || "success"
+      });
+    },
+
+    /**
+     * Mostra SweetAlert quan es completa un hàbit.
+     */
+    mostrarAlertaHabitCompletat: function () {
+      this.$swal.fire({
+        title: this.$t('home.habit_completed_title'),
+        text: this.$t('home.habit_completed_text'),
+        icon: "success"
+      });
+    },
+
+    /**
+     * Mostra SweetAlert quan l'usuari vol restar progrés d'un hàbit completat.
+     * Adverteix que es restaran XP i monedes. Botons Confirmar i Cancel·lar.
+     *
+     * @param {Function} callbackOnConfirm - Cridat quan l'usuari prem Confirmar.
+     */
+    mostrarAlertaRestarHabitCompletat: function (callbackOnConfirm) {
+      var self = this;
+      var xp = this.habitSeleccionat && this.habitSeleccionat.recompensaXP ? this.habitSeleccionat.recompensaXP : 100;
+      var monedes = this.habitSeleccionat && this.habitSeleccionat.recompensaMonedes ? this.habitSeleccionat.recompensaMonedes : 2;
+      var monedesActuals = this.monedes || 0;
+      var monedesDespres = monedesActuals - monedes;
+      var textMonedes = this.$t('home.confirm_undo_subtext', { xp: xp, monedes: monedes });
+      if (monedesDespres < 0) {
+        textMonedes += " " + this.$t('home.confirm_undo_balance', { monedes: monedesDespres });
+      }
+
+      this.$swal.fire({
+        title: self.$t('home.confirm_undo_title'),
+        html: "<p>" + self.$t('home.confirm_undo_text') + "</p><p class=\"mt-2 font-semibold\">" + textMonedes + "</p><p class=\"mt-2 text-sm text-gray-500\">" + self.$t('home.confirm_undo_footer') + "</p>",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: self.$t('home.confirm'),
+        cancelButtonText: self.$t('home.cancel'),
+        buttonsStyling: true
+      }).then(function (result) {
+        if (result && result.isConfirmed && typeof callbackOnConfirm === "function") {
+          var habitId = self.habitSeleccionat && self.habitSeleccionat.id;
+          var nouProgress = self.progresModal - 1;
+          self.actualitzarProgresLocal(habitId, nouProgress, false);
+          callbackOnConfirm();
+        }
+      });
+    },
+    /**
+     * Mostra SweetAlert quan es puja de nivell.
+     */
+    mostrarAlertaLevelUp: function (data) {
+      this.$swal.fire({
+        title: this.$t('home.level_up_title'),
+        text: this.$t('home.level_up_text', { nivell: data && data.nivell ? data.nivell : this.nivell, bonus: data && data.bonus_monedes ? data.bonus_monedes : 10 }),
+        icon: "success"
+      });
+    },
+
+    /**
+     * Mostra SweetAlert quan la missió diària s'ha completat.
+     */
+    mostrarAlertaMissioCompletada: function () {
+      this.$swal.fire({
+        title: this.$t('home.mission_completed_title'),
+        text: this.$t('home.mission_completed_text'),
+        icon: "success"
+      });
+    },
+    obrirModalLogros: function () {
+      var self = this;
+      self.esObertModalLogros = true;
+      self.logroStore.carregarLogros().then(function () {
+      }).catch(function (err) {
+        console.error("Error carregant logros al modal:", err);
+      });
+    },
+    tancarModalLogros: function () { this.esObertModalLogros = false; },
+    enviarSpinRuleta: function () {
+      if (this.socket) {
+        this.socket.emit("roulette_spin", {});
+      }
+    }
+  }
+};
+</script>
+
+<style scoped>
+/* Bloc CSS vàlid: en alguns builds Docker/Vite un SFC sense <style> pot deixar descriptors antics
+   i PostCSS arriba a interpretar el template com CSS (error "Unknown word $t"). */
+.home-page-root {
+  isolation: isolate;
+}
+</style>
