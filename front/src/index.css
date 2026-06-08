@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: var(--theme-color, #000000);
+  --color-primary-text: var(--theme-text, #ffffff);
+  --color-primary-dark: color-mix(in srgb, var(--theme-color, #000000) 80%, black);
+  --color-background-light: #f8f6f6;
+  --color-background-dark: #0f0506;
+  --color-surface-dark: #1f1214;
+  --color-surface-darker: #14080a;
+  --color-card-dark: #221013;
+  --font-display: "Lexend", "sans-serif";
+  --background-image-carbon-fiber: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%232d1b1e' fill-opacity='0.4' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root {
+  --theme-color: #000000;
+  --theme-text: #ffffff;
+}
+html.dark {
+  --theme-color: #ffffff;
+  --theme-text: #000000;
+}
+
+body {
+  background-color: #f9fafb; /* gray-50 — matches pages in light mode */
+  color: white;
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Dark mode body background — matches dark:bg-slate-950 on pages */
+html.dark body {
+  background-color: #020617;
+}
+
+/* Custom Map Styles */
+.map-container-bg {
+  background-color: #12080a;
+  background-image:
+    radial-gradient(#ee2b4b 0.5px, transparent 0.5px),
+    radial-gradient(#3a1b20 0.5px, transparent 0.5px);
+  background-size: 30px 30px;
+  background-position:
+    0 0,
+    15px 15px;
+}
+
+.track-path {
+  filter: drop-shadow(0 0 12px rgba(238, 43, 75, 0.3));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-fab-shadow {
+  box-shadow:
+    0 8px 25px -5px rgba(238, 43, 75, 0.6),
+    0 10px 10px -5px rgba(238, 43, 75, 0.4);
+}
+
+.shadow-primary-glow {
+  box-shadow: 0 8px 25px -5px color-mix(in srgb, var(--theme-color) 50%, transparent);
+}
+
+/* Leaflet Overrides for Dark Mode */
+.leaflet-container {
+  background: transparent !important;
+  width: 100%;
+  height: 100%;
+  outline: none !important;
+}
+
+/* Hide the focus outline explicitly for all interaction states */
+.leaflet-container:focus,
+.leaflet-interactive:focus {
+  outline: none !important;
+}
+
+/* Remove default marker background/border for emoji or custom divs */
+.custom-car-icon,
+.custom-map-icon {
+  background: transparent;
+  border: none;
+}
+
+/* Custom DatePicker Styles */
+#root .react-datepicker {
+  @apply font-display border-slate-200 dark:border-slate-700 bg-white dark:bg-[#12080a];
+}
+
+#root .react-datepicker__header {
+  @apply bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700;
+}
+
+#root .react-datepicker__current-month,
+#root .react-datepicker-time__header {
+  @apply text-slate-700 dark:text-slate-200 font-bold;
+}
+
+#root .react-datepicker__day-name {
+  @apply text-slate-400 dark:text-slate-500;
+}
+
+#root .react-datepicker__day {
+  @apply text-slate-700 dark:text-slate-300 hover:bg-primary hover:text-white rounded-full transition-colors;
+}
+
+#root .react-datepicker__day--selected {
+  @apply bg-primary text-white font-bold;
+}
+
+#root .react-datepicker__day--keyboard-selected {
+  @apply bg-primary/20 text-primary;
+}
+
+#root .react-datepicker__time-container {
+  @apply border-l border-slate-200 dark:border-slate-700;
+}
+
+#root
+  .react-datepicker__time-container
+  .react-datepicker__time
+  .react-datepicker__time-box {
+  @apply rounded-none;
+}
+
+#root .react-datepicker__time-list-item {
+  @apply text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800;
+}
+
+#root .react-datepicker__time-list-item--selected {
+  @apply bg-primary text-white;
+}
+
+@keyframes scan-move {
+  0% { top: 15%; }
+  50% { top: 85%; }
+  100% { top: 15%; }
+}
+
+.animate-scan-move {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: scan-move 2.5s infinite ease-in-out;
+}
+
+/* Modern Scrollbar */
+.modern-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.modern-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modern-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+html.dark .modern-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+}
+/* Responsive Container Utility */
+.safe-container {
+  @apply w-full mx-auto px-6;
+}
+
+@media (min-width: 768px) {
+  .safe-container {
+    @apply max-w-[1440px] px-12;
+  }
+}
+
+@media (min-width: 1536px) {
+  .safe-container {
+    @apply px-20;
+  }
+}
